@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+.env
+*.log
+.DS_Store
+demo/*/node_modules/
+
+# Commit history generator script
+git-history.js
+generate-git-history.js
+*.git-history.*
+
