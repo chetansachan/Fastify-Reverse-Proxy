@@ -1,0 +1,107 @@
+# Gateway configuration template.
+# Copy to gateway.yaml, fill in the environment values, and run:
+#   CONFIG_PATH=./config/gateway.yaml npm run dev
+#
+# Durations: 250ms | 30s | 5m | 1h
+# Sizes:     512B | 256KB | 1MB | 1GiB
+# ${VAR} is required; ${VAR:-fallback} has a default. Secrets never live in this file.
+
+server:
+  port: 8080
+  host: 0.0.0.0
+  # Addresses/CIDRs of trusted proxies, e.g. "10.0.0.0/8,172.16.0.0/12".
+  # Use `true` only when the gateway is unreachable except through the load balancer.
+  # Numeric hop counts are rejected: Fastify fails closed on them to prevent X-Forwarded-For spoofing.
+  trustProxy: "127.0.0.1,::1"
+  # Loose, pre-auth flood protection for every request (including unmatched paths).
+  globalRateLimit: { max: 1000, window: 1m }
+  requestTimeoutMs: 30000
+  keepAliveTimeoutMs: 65000
+  headersTimeoutMs: 20000
+  bodyLimit: 1MB
+  drainDelayMs: 2000
+  cors:
+    origins: [https://app.example.com]
+    credentials: false
+  underPressure:
+    maxEventLoopDelayMs: 1000
+    maxHeapUsedBytes: 1073741824
+    maxRssBytes: 1610612736
+    retryAfterSec: 1
+
+auth:
+  issuer: https://auth.example.com
+  audience: gateway
+  jwks: ${JWKS_URL}
+  # Asymmetric algorithms only; `none` and HS* are rejected at boot.
+  algorithms: [RS256]
+  clockToleranceSec: 5
+  denylist:
+    enabled: false
+    failClosed: true
+  # false: strip Authorization and let upstreams trust x-user-* (recommended).
+  # true: forward the bearer token so services can re-verify it.
+  forwardAuthorization: false
+
+redis:
+  url: ${REDIS_URL}
+  keyPrefix: "gw:"
+
+admin:
+  # When set, /health, /metrics and /admin/* require x-admin-token.
+  token: ${ADMIN_TOKEN:-}
+  # Enables the demo chaos proxy and x-gateway-trace. Never enable in production.
+  demoMode: false
+
+upstreams:
+  users-service:
+    strategy: round_robin # round_robin | least_connections | weighted
+    instances:
+      - { url: http://users-1:3001 }
+      - { url: http://users-2:3001, weight: 1 }
+    timeouts: { connectMs: 1000, headersMs: 3000, bodyMs: 10000 }
+    healthCheck: { path: /health, intervalMs: 5000, timeoutMs: 1000, unhealthyThreshold: 3, healthyThreshold: 2 }
+    circuitBreaker: { window: 30s, minRequests: 10, failureRate: 0.5, openFor: 15s, halfOpenProbes: 2 }
+    retries: { max: 1, methods: [GET, HEAD] }
+
+  orders-service:
+    instances:
+      - { url: http://orders-1:3002 }
+
+  auth-service:
+    instances:
+      - { url: http://auth-1:3003 }
+
+routes:
+  # Public login endpoint with a strict per-IP limit.
+  - id: auth-login
+    prefix: /auth
+    methods: [POST]
+    upstream: auth-service
+    auth: none
+    rateLimit: { max: 10, window: 1m, key: ip }
+
+  # Authenticated, cached per user. Writes on this route invalidate the route cache.
+  - id: users
+    prefix: /users
+    methods: [GET, HEAD, POST]
+    upstream: users-service
+    auth: required
+    rateLimit: { max: 100, window: 1m, key: user }
+    cache:
+      ttl: 30s
+      staleIfError: 5m
+      vary: [user]
+      maxBodyBytes: 1MB
+      invalidateOnWrite: true
+
+  # Coarse authorization at the edge; fine-grained ownership checks belong in the service.
+  - id: orders
+    prefix: /orders
+    methods: [GET, HEAD, POST, PUT, DELETE]
+    upstream: orders-service
+    auth: required
+    roles: [customer, admin]
+    rateLimit: { max: 60, window: 1m, key: user }
+    bodyLimit: 256KB
+    timeoutMs: 5000
