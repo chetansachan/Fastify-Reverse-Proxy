@@ -1,0 +1,30 @@
+services:
+  redis:
+    image: redis:7-alpine
+    networks: [internal]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 1s
+      retries: 20
+
+  gateway:
+    build:
+      context: ./backend
+    ports:
+      - "8080:8080"
+    environment:
+      CONFIG_PATH: /app/config/gateway.yaml
+      REDIS_URL: redis://redis:6379
+      LOG_LEVEL: info
+      ADMIN_TOKEN: demo-admin-token
+      JWT_ISSUER: https://auth.example.local
+      JWT_AUDIENCE: gateway
+      JWKS_URL: http://auth-1:3003/.well-known/jwks.json
+      USERS_1_URL: http://users-1:3001
+      USERS_2_URL: http://users-2:3001
+      ORDERS_1_URL: http://orders-1:3010
+      AUTH_1_URL: http://auth-1:3003
+    volumes:
+      - ./backend/config/gateway.yaml:/app/config/gateway.yaml:ro
+    depends_on:
