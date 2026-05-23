@@ -1,4 +1,4 @@
-// [fastify-proxy]: draft implementation v1
+// [fastify-proxy]: draft implementation v2
 import closeWithGrace from 'close-with-grace';
 import { loadConfig } from './config/load.js';
 import { ConfigError } from './config/errors.js';
