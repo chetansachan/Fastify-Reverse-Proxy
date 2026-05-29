@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import { create } from 'zustand';
 import type { CircuitTransition, RequestEvent, UpstreamsSnapshot } from './types';
 
