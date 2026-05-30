@@ -28,3 +28,33 @@ services:
     volumes:
       - ./backend/config/gateway.yaml:/app/config/gateway.yaml:ro
     depends_on:
+      redis:
+        condition: service_healthy
+    networks: [edge, internal]
+
+  console:
+    build:
+      context: ./frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - gateway
+    networks: [edge]
+
+  users-1:
+    build:
+      context: ./backend
+      dockerfile: demo/users-service/Dockerfile
+    environment:
+      INSTANCE_NAME: users-1
+    networks: [internal]
+
+  users-2:
+    build:
+      context: ./backend
+      dockerfile: demo/users-service/Dockerfile
+    environment:
+      INSTANCE_NAME: users-2
+    networks: [internal]
+
+  orders-1:
