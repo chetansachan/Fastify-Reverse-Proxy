@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import { useMemo, useState } from 'react';
 import { Link, useSearch } from '@tanstack/react-router';
 import { FlaskConical, Plus, RotateCcw, Send, Trash2 } from 'lucide-react';
