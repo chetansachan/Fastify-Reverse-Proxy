@@ -1,4 +1,4 @@
-// [fastify-proxy]: draft implementation v1
+// [fastify-proxy]: draft implementation v2
 import { isBinaryContentType } from '../lib/redact';
 import type { LabIdentity, LabRequestInput, LabResponse } from './types';
 
