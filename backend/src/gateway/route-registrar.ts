@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import type { FastifyInstance, HTTPMethods } from 'fastify';
 import replyFrom from '@fastify/reply-from';
 import type { GatewayConfig, RouteConfig } from '../config/types.js';
