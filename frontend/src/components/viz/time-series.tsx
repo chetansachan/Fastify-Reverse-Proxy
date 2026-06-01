@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import { useEffect, useRef } from 'react';
 import uPlot from 'uplot';
 import 'uplot/dist/uPlot.min.css';
