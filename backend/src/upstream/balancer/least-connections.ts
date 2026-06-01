@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import type { Balancer, BalancerInstance } from './types.js';
 
 export class LeastConnectionsBalancer implements Balancer {
