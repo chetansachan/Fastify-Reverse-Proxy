@@ -73,3 +73,73 @@ The order is the design. Cheap checks run before anything expensive; authorizati
 | 9 | Body guard | counting stream in `preParsing` |
 | 10 | Cache lookup | Redis, per-user keys |
 | 11 | Proxy | instance pick, breaker, streaming `reply.from` |
+| 12 | Response shaping | header filtering |
+| 13 | Output headers | request id, cache, trace |
+| 14 | Accounting | metrics + one access log line |
+
+### Stack
+
+Fastify 5, `@fastify/reply-from` (undici), `@fastify/jwt` + `get-jwks`, `@fastify/rate-limit`, `@fastify/under-pressure`, Redis 7/ioredis, `prom-client`, TypeBox config validation, Vitest + Testcontainers.
+
+### Configuration
+
+`backend/config/gateway.yaml` is the working demo; `gateway.example.yaml` is the documented template; `gateway.loadtest.yaml` raises the limits and adds benchmark routes.
+
+Everything is validated at boot: TypeBox reports structural errors with paths, then semantic checks reject unknown upstreams, duplicate/overlapping routes, unsafe JWT algorithms, roles without `auth: required`, `vary: [user]` without auth, and cache config on non-idempotent-only routes. Durations use `ms/s/m/h`; sizes use `B/KB/MB/GB`.
+
+`server.trustProxy` takes trusted addresses/CIDRs, or `true` only behind a boundary. Numeric hop counts are rejected because Fastify 5 deliberately fails closed on them (a direct client could spoof enough `X-Forwarded-For` entries).
+
+### Admin plane
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /livez` | process is up |
+| `GET /readyz` | initial probes done, Redis state, not shutting down |
+| `GET /health` | aggregated upstream/instance/breaker state |
+| `GET /metrics` | Prometheus text |
+| `GET /admin/upstreams` | breaker and health snapshot |
+| `GET /admin/config` | parsed, secret-free config |
+| `POST /admin/config/validate` | validate YAML with the real parser |
+| `GET /admin/events` | SSE access-log stream (sanitized, hashed user ids) |
+| `POST /admin/cache/invalidate` | bump a route's cache version |
+| `GET /admin/chaos` | demo instances and current chaos state |
+| `POST /admin/chaos` | forward chaos to a private demo instance (demo mode only) |
+
+With `admin.token`/`ADMIN_TOKEN` set, everything except `/livez` and `/readyz` requires `x-admin-token`. Demo/chaos and lab tracing are gated by `admin.demoMode` (false in the production template). When a request sends `x-gateway-lab: true` and demo mode is on, the gateway returns `x-gateway-trace` (`context=ok;rl_ip=ok;route=users;auth=ok;rl=ok:99;cache=miss;instance=...;upstream=200`) plus `server-timing` for the measured upstream leg.
+
+### Caching
+
+Key: `gw:cache:v1:{routeId}:{version}:{method}:{sha1(path+sortedQuery)}:{varyHash}`.
+
+- Authenticated routes default to per-user keys; shared caching needs an explicit `vary: [none]`.
+- Anonymous requests on a `vary: [user]` route bypass the cache instead of sharing a bucket.
+- `Set-Cookie`, `no-store`/`private`/`no-cache`, `Vary: *` and event streams are never stored.
+- Bodies are teed through a bounded transform; clients never wait for the Redis write.
+- Concurrent misses are coalesced in-process; writes bump a per-route version counter.
+- `staleIfError` covers upstream 5xx as well as connection failures.
+
+### Failure decisions
+
+| Dependency | Behavior |
+|---|---|
+| Redis down, cache | miss + `x-cache: BYPASS` |
+| Redis down, limiters | fail open |
+| Redis down, denylist | configurable, defaults closed |
+| No usable instance / circuit open | 503 + `Retry-After`, or stale cache |
+| Upstream timeout / refused | 504 / 502, no internal details |
+| Upstream 4xx/5xx | passed through untouched |
+
+Retries are limited to `GET`/`HEAD`, before response bytes are sent, and by a budget (10%, floor 10). The breaker is per instance: rolling failure window, minimum sample size, half-open probes, exponential cool-down with jitter.
+
+## Console
+
+### Surfaces
+
+| Route | Purpose |
+|---|---|
+| `/lab` | Request Lab: send real requests, run scenarios, see the terminating stage |
+| `/ops` | topology, stat tiles, instance drawer, transitions |
+| `/ops/upstreams` | health/circuit table with per-instance detail |
+| `/ops/logs` | live SSE log, filters in URL, pause + buffered count |
+| `/ops/metrics` | uPlot time series, latency histogram, table alternatives |
+| `/ops/routes`, `/ops/cache` | parsed routes, live counters, cache invalidation |
