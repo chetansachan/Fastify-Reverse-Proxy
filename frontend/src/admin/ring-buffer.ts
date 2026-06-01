@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 export class RingBuffer<T> {
   private readonly slots: (T | undefined)[];
   private start = 0;
