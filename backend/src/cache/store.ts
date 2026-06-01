@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import type { Redis } from 'ioredis';
 import { metaKey, versionKey } from './key.js';
 import type { CacheEntry, CacheStore } from './types.js';
