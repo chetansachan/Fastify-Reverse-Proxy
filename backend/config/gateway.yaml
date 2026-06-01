@@ -1,4 +1,4 @@
-# [fastify-proxy]: draft config v1
+# [fastify-proxy]: draft config v2
 server:
   port: 8080
   host: 0.0.0.0
