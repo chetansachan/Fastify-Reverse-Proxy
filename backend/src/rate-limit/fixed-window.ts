@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import type { Redis } from 'ioredis';
 
 export interface RateLimitResult {
