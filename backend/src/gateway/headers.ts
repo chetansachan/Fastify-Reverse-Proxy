@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import type { IncomingHttpHeaders } from 'node:http';
 import type { FastifyRequest } from 'fastify';
 import type { GatewayConfig, RouteConfig } from '../config/types.js';
