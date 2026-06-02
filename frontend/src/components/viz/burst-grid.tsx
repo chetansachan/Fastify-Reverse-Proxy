@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import { useMemo, useRef, useState } from 'react';
 import { ArrowRightLeft } from 'lucide-react';
 import type { LabResponse } from '../../lab/types';
