@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import { useMemo, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useConfigQuery, useMetricsQuery } from '../../admin/hooks';
