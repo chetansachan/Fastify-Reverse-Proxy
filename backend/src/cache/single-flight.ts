@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 export interface FlightTicket {
   leader: boolean;
   wait: Promise<void>;
