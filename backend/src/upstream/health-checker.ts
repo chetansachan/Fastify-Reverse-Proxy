@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import { request } from 'undici';
 import { systemClock, type Clock } from '../shared/clock.js';
 import type { UpstreamRegistry } from './registry.js';
