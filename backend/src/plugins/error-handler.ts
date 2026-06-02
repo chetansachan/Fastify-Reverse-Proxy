@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import fp from 'fastify-plugin';
 import type { FastifyError, FastifyReply, FastifyRequest } from 'fastify';
 import {
