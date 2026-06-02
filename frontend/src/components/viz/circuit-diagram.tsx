@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import type { CircuitTransition } from '../../admin/types';
 import { formatClock, shortUrl } from '../../lib/format';
 import { cn } from '../../lib/cn';
