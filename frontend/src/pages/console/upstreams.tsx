@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import { useMemo } from 'react';
 import { Database, Server, ShieldCheck, AlertCircle, RefreshCw } from 'lucide-react';
 import { useUpstreamsQuery } from '../../admin/hooks';
