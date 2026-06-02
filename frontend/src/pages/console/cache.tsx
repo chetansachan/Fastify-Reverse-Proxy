@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import { useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Trash2 } from 'lucide-react';
