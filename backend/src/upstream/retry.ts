@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import { systemClock, type Clock } from '../shared/clock.js';
 
 export interface RetryBudgetOptions {
