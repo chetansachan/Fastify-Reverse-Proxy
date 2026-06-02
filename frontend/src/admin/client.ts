@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import { adminHeaders, getAdminToken } from './session';
 import type {
   ChaosResponse,
