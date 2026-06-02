@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Activity, Play, RotateCcw, Square, TriangleAlert } from 'lucide-react';
 import { adminApi } from '../../admin/client';
