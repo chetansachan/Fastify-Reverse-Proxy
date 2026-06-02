@@ -58,3 +58,25 @@ services:
     networks: [internal]
 
   orders-1:
+    build:
+      context: ./backend
+      dockerfile: demo/orders-service/Dockerfile
+    environment:
+      INSTANCE_NAME: orders-1
+    networks: [internal]
+
+  auth-1:
+    build:
+      context: ./backend
+      dockerfile: demo/auth-service/Dockerfile
+    environment:
+      INSTANCE_NAME: auth-1
+      JWT_ISSUER: https://auth.example.local
+      JWT_AUDIENCE: gateway
+    networks: [internal]
+
+networks:
+  edge: {}
+  internal:
+    internal: true
+
