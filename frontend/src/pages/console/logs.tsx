@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearch } from '@tanstack/react-router';
 import { Pause, Play, Search, Trash2 } from 'lucide-react';
