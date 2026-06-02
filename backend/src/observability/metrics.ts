@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import { Counter, Gauge, Histogram, Registry, collectDefaultMetrics } from 'prom-client';
 import type { CacheStatus } from '../gateway/context.js';
 import type { UpstreamRegistry } from '../upstream/registry.js';
