@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import fp from 'fastify-plugin';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
