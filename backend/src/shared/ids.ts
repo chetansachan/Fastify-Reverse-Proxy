@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import { randomUUID } from 'node:crypto';
 
 export const SAFE_REQUEST_ID = /^[A-Za-z0-9_-]{8,64}$/;
