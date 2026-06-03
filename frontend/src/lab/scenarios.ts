@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import { sendLabRequest, sendMany } from './send';
 import type { LabIdentity, LabRequestInput, LabResponse } from './types';
 
