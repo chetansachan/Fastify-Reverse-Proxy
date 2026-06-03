@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v2
 import type { IncomingHttpHeaders } from 'node:http';
 import type { Readable } from 'node:stream';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
