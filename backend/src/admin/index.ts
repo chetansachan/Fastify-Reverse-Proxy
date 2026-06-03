@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import { timingSafeEqual } from 'node:crypto';
 import type { Readable } from 'node:stream';
 import fp from 'fastify-plugin';
