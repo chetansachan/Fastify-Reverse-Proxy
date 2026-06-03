@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import type { FastifyRequest, FastifyServerOptions } from 'fastify';
 
 const REDACT_PATHS = [
