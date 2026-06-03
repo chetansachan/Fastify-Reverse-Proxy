@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import fp from 'fastify-plugin';
 import { createRequestContext } from '../gateway/context.js';
 import { stripSpoofableHeaders } from '../gateway/headers.js';
