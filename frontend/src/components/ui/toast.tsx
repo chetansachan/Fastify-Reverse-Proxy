@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import { CircleAlert, CircleCheck, Info, X } from 'lucide-react';
 import { cn } from '../../lib/cn';
 import { useConsoleStore, type Toast } from '../../admin/store';
