@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import { useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { announce } from '../../lib/announcer';
