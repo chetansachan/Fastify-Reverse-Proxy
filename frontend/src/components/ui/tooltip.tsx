@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import * as RadixTooltip from '@radix-ui/react-tooltip';
 import type { ReactNode } from 'react';
 
