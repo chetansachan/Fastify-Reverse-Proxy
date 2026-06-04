@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import { useState } from 'react';
 import { Link, Outlet, useRouterState } from '@tanstack/react-router';
 import {
