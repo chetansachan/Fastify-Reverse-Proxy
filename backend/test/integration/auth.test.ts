@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { generateKeys, signToken } from '../helpers/jwt.js';
 import { startAuthServer, type AuthServer } from '../helpers/auth-server.js';
