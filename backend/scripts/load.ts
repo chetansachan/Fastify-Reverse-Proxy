@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import autocannon from 'autocannon';
 
 const directUrl = process.env.DIRECT_URL ?? 'http://127.0.0.1:3001/whoami';
