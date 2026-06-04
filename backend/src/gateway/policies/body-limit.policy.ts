@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import { Transform, type Readable } from 'node:stream';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { RouteConfig } from '../../config/types.js';
