@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import { useRef, useState, useMemo } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useGSAP } from '@gsap/react';
