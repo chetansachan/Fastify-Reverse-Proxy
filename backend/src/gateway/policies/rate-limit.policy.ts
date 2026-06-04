@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { RouteConfig } from '../../config/types.js';
 import { RateLimitedError } from '../../shared/errors.js';
