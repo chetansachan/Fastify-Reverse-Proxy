@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import fp from 'fastify-plugin';
 import jwt from '@fastify/jwt';
 import type { FastifyRequest } from 'fastify';
