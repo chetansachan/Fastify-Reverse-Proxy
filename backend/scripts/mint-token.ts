@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 const gatewayUrl = process.env.GATEWAY_URL ?? 'http://127.0.0.1:8080';
 const sub = process.argv[2] ?? 'u_demo';
 const roles = (process.argv[3] ?? 'customer').split(',');
