@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import { useEffect, useState } from 'react';
 import { AlertTriangle, Check, ClipboardCheck, FileCode2, RefreshCw } from 'lucide-react';
 import { adminApi } from '../../admin/client';
