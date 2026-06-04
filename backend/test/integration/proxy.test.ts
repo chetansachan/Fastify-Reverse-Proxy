@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import { Readable } from 'node:stream';
 import type { AddressInfo } from 'node:net';
 import { request } from 'undici';
