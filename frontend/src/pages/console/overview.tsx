@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v2
 import { useMemo } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Activity, ArrowRight, RefreshCw } from 'lucide-react';
