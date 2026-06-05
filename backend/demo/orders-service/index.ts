@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import Fastify from 'fastify';
 
 const app = Fastify({ logger: true });
