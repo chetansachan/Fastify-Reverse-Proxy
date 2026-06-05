@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import { randomUUID } from 'node:crypto';
 import Fastify from 'fastify';
 import { createKeyPair, jwks, signJwt } from '../shared/jwt.js';
