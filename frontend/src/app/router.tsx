@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import { createRootRoute, createRoute, createRouter, Link } from '@tanstack/react-router';
 import { RootLayout } from './layouts/root-layout';
 import { ConsoleLayout } from './layouts/console-layout';
