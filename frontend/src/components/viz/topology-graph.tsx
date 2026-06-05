@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import { useMemo } from 'react';
 import { Database, Globe2, Server } from 'lucide-react';
 import type { UpstreamsSnapshot } from '../../admin/types';
