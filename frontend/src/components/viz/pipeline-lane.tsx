@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import { useRef } from 'react';
 import { useGSAP } from '@gsap/react';
 import { AlertTriangle, Check, HelpCircle, Minus, X } from 'lucide-react';
