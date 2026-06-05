@@ -1,4 +1,3 @@
-// [fastify-proxy]: draft implementation v1
 import { useSyncExternalStore } from 'react';
 
 const STORAGE_KEY = 'gw.console.adminToken';
