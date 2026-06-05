@@ -143,3 +143,73 @@ Retries are limited to `GET`/`HEAD`, before response bytes are sent, and by a bu
 | `/ops/logs` | live SSE log, filters in URL, pause + buffered count |
 | `/ops/metrics` | uPlot time series, latency histogram, table alternatives |
 | `/ops/routes`, `/ops/cache` | parsed routes, live counters, cache invalidation |
+| `/chaos` | demo-only sliders, take down/restore, traffic generator, circuit diagram |
+| `/config` | route/upstream tables, YAML view, validator |
+| `/` | scroll-driven pipeline/trust/failure story |
+
+### Data flow
+
+```
+/admin/upstreams (2s) ─┐
+/health (2s) ──────────┼─► TanStack Query ─► components
+/metrics (5s) ─────────┘
+/admin/config (once)
+/admin/events (SSE) ─► rAF-batched Zustand ring buffer ─► log + stats
+POST /auth/login ─► in-memory token ─► Request Lab fetch through the gateway
+```
+
+Server state lives in Query, the live buffer in Zustand, and GSAP only reads state. The event stream uses `@microsoft/fetch-event-source` with exponential backoff + jitter, a `live/degraded/reconnecting/unauthorized/unreachable` state machine, and no retry after auth failure. Events are bounded at 5,000 and flushed at most once per animation frame; paused mode freezes the view and counts arrivals. The log renders the newest 200 rows and never puts `aria-live` on the table.
+
+### Measured vs inferred
+
+When `x-gateway-trace` is present, the stage outcome is **measured** and drawn solid. Otherwise the console maps `x-gateway-error`/`code`, `x-cache` and the status to a stage and labels it **inferred**, drawn dashed, with the summary suffix "(inferred)". The 429 tier is ambiguous without a trace and is labeled as such. Network failures show "No response from the gateway" at the top rather than guessing a stage. Per-stage durations are shown only for the measured upstream leg (`server-timing`); the browser otherwise shows total latency.
+
+### Motion and accessibility
+
+- Runtime: Vite + React 19 + TypeScript strict, TanStack Router/Query, Zustand, GSAP + `@gsap/react`, Radix primitives, Tailwind v4 tokens, uPlot, YAML.
+- Motion tokens live in `src/motion/tokens.ts` and CSS variables; only transform/opacity are animated; motion explanations are capped; no infinite loops.
+- `prefers-reduced-motion` disables packets, scroll reveals and pulses; content remains fully visible.
+- One throttled status region (`#live-region`) announces transitions, lab results and link state; toasts use `role=status`/`alert`.
+- Health/circuit/burst cells always carry text or an icon, never color alone. Charts have table alternatives. The pipeline is a native `<ol>` with `aria-current="step"`. Focus rings are 2px with scroll padding in drawers and logs.
+- Tokens define color/radius/type; state colors use feedback tokens plus labels. The dark pipeline lane uses `data-surface="inverse"` focus colors.
+
+### Console security
+
+- The console is internal tooling. It is served behind nginx, which forwards only the admin/demo route prefixes to the gateway same-origin; `/health`, `/metrics` and `/admin/*` are never part of the public route table.
+- The Request Lab only targets the current origin and the route prefixes returned by `/admin/config` (plus `/nope` for the 404 demo); it cannot become an arbitrary HTTP client.
+- Response bodies are text-only, capped at 256 KB, binary content is summarized, and JSON is pretty-printed read-only.
+- Admin tokens are tab-scoped session storage, sent as `x-admin-token`, masked in views, and never logged by the console.
+- Destructive actions (cache invalidation, taking an instance down) use a confirm dialog that names the object.
+
+## Testing
+
+```bash
+cd backend && npm test        # 118 tests: unit + integration (real Redis via Testcontainers)
+cd frontend && npm test       # 30 tests: stage-map, metrics quantiles/rates, ring buffer,
+                              # allowlist, redaction, status badges, real-router smoke
+```
+
+Backend integration suites skip if Docker/Testcontainers is unavailable. Console tests cover measured-vs-inferred stage mapping, Prometheus parsing (escaped labels, histogram interpolation, counter resets), bounded buffers, and the status component's unknown/stale states.
+
+## Measured overhead
+
+`backend/scripts/load.ts` compares direct-to-upstream with the gateway using autocannon. On a shared Windows laptop running autocannon, four demo services, Redis and the gateway on the same CPU:
+
+| Scenario | Throughput | p50 | p99 |
+|---|---|---|---|
+| Direct `/whoami` (25 connections) | 9,429 rps | 2 ms | 4 ms |
+| Gateway, authenticated `/whoami` (25 connections) | 1,398 rps | 16 ms | 32 ms |
+| Gateway, public route (25 connections) | 1,656 rps | 14 ms | 23 ms |
+| Single connection | 7,051 vs 1,747 rps | — | — |
+
+Single-connection throughput implies roughly **0.4 ms of gateway overhead per request** (cached JWKS verification + two Redis limiter calls + undici hop). The 25-connection figures are queueing-dominated on a shared host; use `CONFIG_PATH=config/gateway.loadtest.yaml`.
+
+## Project layout
+
+```
+backend/
+  src/
+    app.ts, server.ts          buildApp() factory + process lifecycle
+    config/                    schema, loader, semantic validation, env
+    plugins/                   request context, redis, security, auth, limits, cache, upstreams, metrics, events, errors
+    gateway/                   route registrar, proxy, headers, path, policy hooks
