@@ -213,3 +213,34 @@ backend/
     config/                    schema, loader, semantic validation, env
     plugins/                   request context, redis, security, auth, limits, cache, upstreams, metrics, events, errors
     gateway/                   route registrar, proxy, headers, path, policy hooks
+    upstream/                  instances, balancers, breaker, health checker, retry budget
+    cache/                     store, keys, cacheability, single-flight, streaming tee
+    rate-limit/                Redis fixed-window limiter for per-route tiers
+    admin/                     health, metrics, config, SSE, cache invalidation, demo chaos
+    observability/             logger, prom-client metrics, access event bus
+  config/                      gateway.yaml, example, load-test config
+  demo/                        users (2 replicas), orders, auth (RS256 + JWKS)
+  test/                        unit, integration, helpers, Redis global setup
+frontend/
+  src/
+    admin/                     client, SSE client, metrics parser, ring buffer, Zustand store, hooks
+    lab/                       request sender, allowlist, scenarios, measured/inferred stage map
+    components/                ui primitives, data, viz (pipeline, topology, burst, circuit, uPlot), nav
+    pages/                     marketing home, console surfaces
+    motion/                    GSAP registration, motion tokens, reduced-motion hook
+    styles/                    Tailwind v4 theme tokens and base styles
+  e2e later                    Playwright + axe are not wired yet (see limitations)
+```
+
+## Deviations and known limitations
+
+- The console plan proposed pnpm workspaces and a shared `packages/config-schema`. This repo uses `backend/` + `frontend/`; the validator calls the gateway's `POST /admin/config/validate`, so it uses the exact same parser and cannot drift from the boot errors.
+- No CodeMirror: the YAML view is read-only, and validation uses a plain textarea. No Storybook or Playwright suite yet; the router has a jsdom smoke test and the core logic is covered by Vitest.
+- The landing story uses scroll-triggered reveals rather than a pinned scrub + Lenis; it remains reduced-motion safe.
+- The console has no separate private admin port. It relies on nginx network placement plus the admin token. A production deployment should put `/admin`, `/health` and `/metrics` on a private listener.
+- Chaos is implemented as a demo-gated admin proxy (`/admin/chaos`) rather than a separate lab-api service. Traffic generation uses the uncached `/whoami` route.
+- Breaker and health state remain per gateway process; rate limits and cache are shared in Redis.
+- Routes register at boot; config changes need a rolling restart. No hot reload.
+- The route `timeoutMs` is a response-headers deadline; body timeouts come from the undici pool.
+- No internal signed token, mTLS to upstreams, WebSocket/SSE passthrough, or shared breaker state.
+- The console bundle is ~719 KB minified (243 KB gzip); route-level code splitting is the next step.
