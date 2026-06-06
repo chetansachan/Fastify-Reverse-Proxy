@@ -79,4 +79,3 @@ networks:
   edge: {}
   internal:
     internal: true
-
