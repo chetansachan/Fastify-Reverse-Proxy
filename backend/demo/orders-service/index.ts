@@ -40,4 +40,9 @@ app.post('/orders', async (request, reply) => {
   return { ...order, instance };
 });
 
-await app.listen({ port, host: '0.0.0.0' });
+// Serverless functions import this module for its handler; only standalone runs bind a port.
+if (process.env.VERCEL === undefined) {
+  await app.listen({ port, host: '0.0.0.0' });
+}
+
+export { app };

@@ -1,0 +1,1 @@
+{ "functions": { "api/index.ts": { "includeFiles": "**/gateway.yaml" } }, "rewrites": [{ "source": "/(.*)", "destination": "/api" }] }

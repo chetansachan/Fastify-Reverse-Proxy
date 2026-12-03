@@ -11,7 +11,10 @@ export default fp(
     const { server } = opts.config;
 
     await app.register(underPressure, {
-      maxEventLoopDelay: server.underPressure.maxEventLoopDelayMs,
+      // Serverless cold starts can block the event loop past the threshold and
+      // fail healthy requests with a spurious 503; the check is meant for
+      // long-lived, warmed processes. /readyz covers readiness on Vercel.
+      maxEventLoopDelay: process.env.VERCEL ? 0 : server.underPressure.maxEventLoopDelayMs,
       maxHeapUsedBytes: server.underPressure.maxHeapUsedBytes,
       maxRssBytes: server.underPressure.maxRssBytes,
       retryAfter: server.underPressure.retryAfterSec,

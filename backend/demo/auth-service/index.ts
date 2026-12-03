@@ -12,6 +12,10 @@ const keys = createKeyPair(process.env.JWT_KID ?? 'auth-demo-key');
 
 app.get('/health', async () => ({ status: 'ok', instance }));
 
+// The gateway probes auth-service at /auth/health (its route prefix + probe
+// path), so answer on both paths.
+app.get('/auth/health', async () => ({ status: 'ok', instance }));
+
 app.get('/.well-known/jwks.json', async () => jwks(keys.publicKey, keys.kid));
 
 app.post('/auth/login', async (request) => {
@@ -40,4 +44,9 @@ app.post('/auth/login', async (request) => {
   return { token, tokenType: 'Bearer', expiresIn };
 });
 
-await app.listen({ port, host: '0.0.0.0' });
+// Serverless functions import this module for its handler; only standalone runs bind a port.
+if (process.env.VERCEL === undefined) {
+  await app.listen({ port, host: '0.0.0.0' });
+}
+
+export { app };

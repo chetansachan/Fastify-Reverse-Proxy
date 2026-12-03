@@ -1,4 +1,10 @@
-import { createSign, generateKeyPairSync, type KeyObject } from 'node:crypto';
+import {
+  createPrivateKey,
+  createPublicKey,
+  createSign,
+  generateKeyPairSync,
+  type KeyObject,
+} from 'node:crypto';
 
 export interface KeyPair {
   privateKey: KeyObject;
@@ -11,6 +17,17 @@ export function base64url(value: Buffer | string): string {
 }
 
 export function createKeyPair(kid = 'demo-key'): KeyPair {
+  // A fixed PEM pair keeps the JWKS stable across stateless deployments, where
+  // a per-boot keypair would break token verification between instances.
+  const privatePem = process.env.AUTH_PRIVATE_KEY_PEM;
+  const publicPem = process.env.AUTH_PUBLIC_KEY_PEM;
+  if (privatePem && publicPem) {
+    return {
+      privateKey: createPrivateKey(privatePem.replace(/\\n/g, '\n')),
+      publicKey: createPublicKey(publicPem.replace(/\\n/g, '\n')),
+      kid: process.env.JWT_KID ?? kid,
+    };
+  }
   const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
   return { privateKey, publicKey, kid };
 }

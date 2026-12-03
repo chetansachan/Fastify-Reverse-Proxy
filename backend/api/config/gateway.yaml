@@ -1,0 +1,98 @@
+server:
+  port: 8080
+  host: 0.0.0.0
+  trustProxy: false
+  globalRateLimit: { max: 1000, window: 1m }
+  requestTimeoutMs: 30000
+  keepAliveTimeoutMs: 65000
+  headersTimeoutMs: 20000
+  bodyLimit: 1MB
+  drainDelayMs: 2000
+  cors:
+    origins: [http://localhost:5173]
+    credentials: false
+  underPressure:
+    maxEventLoopDelayMs: 1000
+    maxHeapUsedBytes: 1073741824
+    maxRssBytes: 1610612736
+    retryAfterSec: 1
+
+auth:
+  issuer: ${JWT_ISSUER:-https://auth.example.local}
+  audience: ${JWT_AUDIENCE:-gateway}
+  jwks: ${JWKS_URL:-http://127.0.0.1:3003/.well-known/jwks.json}
+  algorithms: [RS256]
+  clockToleranceSec: 5
+  denylist:
+    enabled: false
+    failClosed: true
+  forwardAuthorization: false
+
+redis:
+  url: ${REDIS_URL:-redis://127.0.0.1:6379}
+  keyPrefix: "gw:"
+
+admin:
+  token: ${ADMIN_TOKEN:-}
+  demoMode: true
+
+upstreams:
+  users-service:
+    strategy: round_robin
+    instances:
+      - { url: ${USERS_1_URL:-http://127.0.0.1:3001} }
+    timeouts: { connectMs: 1000, headersMs: 3000, bodyMs: 10000 }
+    healthCheck: { path: /health, intervalMs: 5000, timeoutMs: 1000, unhealthyThreshold: 3, healthyThreshold: 2 }
+    circuitBreaker: { window: 30s, minRequests: 10, failureRate: 0.5, openFor: 15s, halfOpenProbes: 2 }
+    retries: { max: 1, methods: [GET, HEAD] }
+
+  orders-service:
+    instances:
+      - { url: ${ORDERS_1_URL:-http://127.0.0.1:3010} }
+    timeouts: { connectMs: 1000, headersMs: 3000, bodyMs: 10000 }
+    circuitBreaker: { window: 30s, minRequests: 10, failureRate: 0.5, openFor: 15s, halfOpenProbes: 2 }
+    retries: { max: 0, methods: [GET, HEAD] }
+
+  auth-service:
+    instances:
+      - { url: ${AUTH_1_URL:-http://127.0.0.1:3003} }
+    timeouts: { connectMs: 1000, headersMs: 3000, bodyMs: 5000 }
+    circuitBreaker: { window: 30s, minRequests: 10, failureRate: 0.5, openFor: 15s, halfOpenProbes: 2 }
+    retries: { max: 0, methods: [GET, HEAD] }
+
+routes:
+  - id: auth-login
+    prefix: /auth
+    methods: [POST]
+    upstream: auth-service
+    auth: none
+    rateLimit: { max: 10, window: 1m, key: ip }
+
+  - id: users
+    prefix: /users
+    methods: [GET, HEAD, POST]
+    upstream: users-service
+    auth: required
+    rateLimit: { max: 100, window: 1m, key: user }
+    cache:
+      ttl: 30s
+      staleIfError: 5m
+      vary: [user]
+      maxBodyBytes: 1MB
+      invalidateOnWrite: true
+
+  - id: whoami
+    prefix: /whoami
+    upstream: users-service
+    auth: required
+    rateLimit: { max: 100, window: 1m, key: user }
+
+  - id: orders
+    prefix: /orders
+    methods: [GET, HEAD, POST, PUT, DELETE]
+    upstream: orders-service
+    auth: required
+    roles: [customer, admin]
+    rateLimit: { max: 60, window: 1m, key: user }
+    bodyLimit: 256KB
+    timeoutMs: 5000
