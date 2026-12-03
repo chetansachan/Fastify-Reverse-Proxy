@@ -18,6 +18,6 @@
     "outDir": "dist",
     "types": ["node"]
   },
-  "include": ["src/**/*.ts", "test/**/*.ts", "scripts/**/*.ts", "demo/**/*.ts", "vitest.config.ts"],
+  "include": ["src/**/*.ts", "test/**/*.ts", "scripts/**/*.ts", "demo/**/*.ts", "api/**/*.ts", "vitest.config.ts"],
   "exclude": ["node_modules", "dist"]
 }

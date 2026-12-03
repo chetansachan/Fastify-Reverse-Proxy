@@ -20,6 +20,23 @@ interface UpstreamResponse {
   stream: Readable;
 }
 
+const IS_SERVERLESS = Boolean(process.env.VERCEL);
+
+/**
+ * Serverless runtimes settle the invocation as soon as the route handler's
+ * promise resolves. A response body that is still being piped from the upstream
+ * at that point is dropped, which is why proxied replies arrived empty on
+ * Vercel. Hold the handler open until the response has actually been written.
+ */
+function settleAfterResponse(reply: FastifyReply, done: () => void): void {
+  if (!IS_SERVERLESS || reply.raw.writableEnded) {
+    done();
+    return;
+  }
+  reply.raw.once('finish', done);
+  reply.raw.once('close', done);
+}
+
 export function createProxyHandler(route: RouteConfig, app: FastifyInstance) {
   const upstream = app.upstreams.getOrThrow(route.upstream);
   const retryMethods = new Set<string>(upstream.config.retries.methods);
@@ -122,17 +139,29 @@ export function createProxyHandler(route: RouteConfig, app: FastifyInstance) {
                 context.trace.push('proxy=stale');
                 settle();
                 sendCachedEntry(request, reply, context.staleEntry, 'STALE');
-                settleOnce(resolve);
+                settleAfterResponse(reply, () => settleOnce(resolve));
                 return;
               }
 
+              let cacheDone: Promise<void> | null = null;
               if (cache && context.cacheFillKey) {
-                sendWithCacheTee(route, app, request, reply, res);
+                cacheDone = sendWithCacheTee(route, app, request, reply, res);
               } else {
                 if (cache) reply.header('x-cache', context.cacheStatus ?? 'MISS');
                 reply.send(res.stream);
               }
-              settleOnce(resolve);
+              settleAfterResponse(reply, () => {
+                if (!cacheDone) {
+                  settleOnce(resolve);
+                  return;
+                }
+                void Promise.race([
+                  cacheDone,
+                  new Promise<void>((done) => {
+                    setTimeout(done, 2_000).unref?.();
+                  }),
+                ]).finally(() => settleOnce(resolve));
+              });
             },
             onError: (_reply, { error }) => {
               settleOnce(() => reject(error));
@@ -184,10 +213,15 @@ function sendWithCacheTee(
   request: FastifyRequest,
   reply: FastifyReply,
   res: UpstreamResponse,
-): void {
+): Promise<void> {
   const context = request.gw!;
   const cache = route.cache!;
   const key = context.cacheFillKey!;
+
+  let resolveDone: () => void = () => {};
+  const done = new Promise<void>((resolve) => {
+    resolveDone = resolve;
+  });
 
   let settled = false;
   const finish = (): void => {
@@ -195,6 +229,7 @@ function sendWithCacheTee(
     settled = true;
     app.singleFlight.settle(key);
     if (context.cacheFillKey === key) context.cacheFillKey = null;
+    resolveDone();
   };
 
   reply.header('x-cache', context.cacheStatus ?? 'MISS');
@@ -202,7 +237,7 @@ function sendWithCacheTee(
   if (!isResponseCacheable(cache, res.statusCode, res.headers)) {
     finish();
     reply.send(res.stream);
-    return;
+    return done;
   }
 
   const ttlMs = responseTtlMs(cache, res.headers);
@@ -239,6 +274,7 @@ function sendWithCacheTee(
   res.stream.on('error', (error) => tee.destroy(error));
   res.stream.pipe(tee);
   reply.send(tee);
+  return done;
 }
 
 function mapUpstreamError(error: unknown): GatewayError {
