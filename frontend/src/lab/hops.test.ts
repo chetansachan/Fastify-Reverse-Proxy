@@ -133,6 +133,18 @@ describe('hops', () => {
     expect(pickComparison([])).toBeNull();
   });
 
+  it('keeps showing the last pair while other requests are sent', () => {
+    const first = response({ durationMs: 41, headers: { 'x-cache': 'MISS' }, trace: MEASURED });
+    const repeat = response({ durationMs: 4, headers: { 'x-cache': 'HIT' } });
+    const unrelated = response({
+      durationMs: 9,
+      status: 401,
+      request: { method: 'GET', path: '/users/2', headers: {}, identity: 'none' },
+    });
+
+    expect(pickComparison([first, repeat, unrelated])).toEqual({ first, repeat });
+  });
+
   it('never renders a comparison bar as zero width', () => {
     expect(barWidth(0, 41)).toBe(4);
     expect(barWidth(41, 41)).toBe(100);

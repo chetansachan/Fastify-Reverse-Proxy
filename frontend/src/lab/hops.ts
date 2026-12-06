@@ -107,6 +107,30 @@ function decidingHop(response: LabResponse): { index: number; blocked: boolean }
   }
 }
 
+/** One plain sentence for the hop that stopped the request. */
+function blockReason(response: LabResponse): string {
+  switch (response.status) {
+    case 401:
+      return 'Stops here: there is no valid login token, so the request never reaches the cache or a service.';
+    case 403:
+      return 'Stops here: the token is valid, but its role is not allowed on this route.';
+    case 404:
+      return 'Stops here: no route in the config matches this path.';
+    case 413:
+      return 'Stops here: the body is larger than this route allows.';
+    case 429:
+      return 'Stops here: the caller used up the request budget for this window.';
+    case 503:
+    case 502:
+    case 504:
+      return 'Stops here: no instance could answer, so there is nothing to forward.';
+    default:
+      return response.networkError
+        ? 'No answer came back from the gateway at all.'
+        : 'Stops here, before the cache and the service.';
+  }
+}
+
 export function buildTraceView(response: LabResponse): TraceView {
   const cache = cacheStatusOf(response);
   const instance = instanceOf(response);
@@ -179,7 +203,9 @@ export function buildTraceView(response: LabResponse): TraceView {
             ? `${where} builds the answer.`
             : response.networkError
               ? 'No answer came back at all.'
-              : 'Not called — the request stopped before this hop.',
+              : cache === 'HIT' || cache === 'STALE'
+                ? 'Not called — the cache answered this one.'
+                : 'Not called — the request stopped before this hop.',
       lines: [],
       badge: cache === 'HIT' ? { label: 'skipped', tone: 'neutral' } : null,
       state: state(4),
@@ -200,6 +226,16 @@ export function buildTraceView(response: LabResponse): TraceView {
     },
   ];
 
+  if (blocked) {
+    const stopped = hops[decided - 1];
+    if (stopped) stopped.summary = blockReason(response);
+    for (const hop of hops) {
+      if (hop.index > decided && (hop.key === 'cache' || hop.key === 'upstream')) {
+        hop.summary = 'Not checked — the request stopped before this hop.';
+      }
+    }
+  }
+
   return {
     hops,
     status: response.status,
@@ -209,7 +245,6 @@ export function buildTraceView(response: LabResponse): TraceView {
     measured: Boolean(response.trace),
   };
 }
-
 export interface Timing {
   key: string;
   label: string;
@@ -260,15 +295,21 @@ function sameRequest(a: LabResponse, b: LabResponse): boolean {
   );
 }
 
-/** The newest run, paired with the run before it, when they differ. */
+/**
+ * The most recent pair of runs of the same request that ended differently:
+ * usually a MISS followed by a HIT. Older pairs stay on screen while you go on
+ * to send other requests.
+ */
 export function pickComparison(history: LabResponse[]): Comparison | null {
-  const latest = history[history.length - 1];
-  if (!latest) return null;
-  for (let index = history.length - 2; index >= 0; index -= 1) {
-    const candidate = history[index];
-    if (!candidate || !sameRequest(candidate, latest)) continue;
-    if (cacheStatusOf(candidate) === cacheStatusOf(latest) && candidate.status === latest.status) continue;
-    return { first: candidate, repeat: latest };
+  for (let later = history.length - 1; later > 0; later -= 1) {
+    const repeat = history[later];
+    if (!repeat) continue;
+    for (let earlier = later - 1; earlier >= 0; earlier -= 1) {
+      const first = history[earlier];
+      if (!first || !sameRequest(first, repeat)) continue;
+      if (cacheStatusOf(first) === cacheStatusOf(repeat) && first.status === repeat.status) continue;
+      return { first, repeat };
+    }
   }
   return null;
 }
