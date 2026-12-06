@@ -21,6 +21,9 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     port: 5173,
+    // Editors that write through a temp directory inside the project can make
+    // the file watcher crash on Windows (EBUSY). They are not app sources.
+    watch: { ignored: ['**/.*.tmpdir/**', '**/node_modules/**'] },
     proxy: Object.fromEntries(
       proxyPaths.map((path) => [path, { target: gateway, changeOrigin: false, ws: false }]),
     ),
