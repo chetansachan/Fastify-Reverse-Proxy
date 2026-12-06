@@ -342,4 +342,4 @@ frontend/
   timeouts come from the undici pool.
 - Chaos is a demo-gated admin proxy rather than a separate lab service.
 - No Storybook or Playwright suite yet; the router has a jsdom smoke test and core logic is covered
-  by Vitest. The console bundle is ~479 KB minified (153 KB gzip) and the stylesheet ~29 KB.
+  by Vitest. The console bundle is ~499 KB minified (157 KB gzip) and the stylesheet ~36 KB.
