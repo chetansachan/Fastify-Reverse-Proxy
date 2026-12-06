@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { RouterProvider } from '@tanstack/react-router';
 import { Providers } from './providers';
-import { router } from './router';
+import { createAppRouter } from './router';
 import type { GatewayConfigView } from '../admin/types';
 
 const configFixture: GatewayConfigView = {
@@ -56,7 +56,7 @@ function json(data: unknown, status = 200): Response {
 }
 
 describe('console router smoke', () => {
-  beforeEach(async () => {
+  beforeEach(() => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async (input: RequestInfo | URL) => {
@@ -70,23 +70,66 @@ describe('console router smoke', () => {
         return json({}, 404);
       }),
     );
-    await router.navigate({ to: '/lab' });
   });
 
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  it('renders the Request Lab through the real router and pipeline', async () => {
+  it('renders the trace page with its five hops', async () => {
+    const router = createAppRouter();
+    await router.navigate({ to: '/' });
     const { unmount } = render(
       <Providers>
         <RouterProvider router={router} />
       </Providers>,
     );
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Request Lab' })).toBeInTheDocument();
-    expect(screen.getByText(/Send a request to trace which stage handled it/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Send request/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'See every hop of a request.' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /First call/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Step by step' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'First call vs repeat call' })).toBeInTheDocument();
+    unmount();
+  });
+
+  it('explains the app on Start here', async () => {
+    const router = createAppRouter();
+    await router.navigate({ to: '/start' });
+    const { unmount } = render(
+      <Providers>
+        <RouterProvider router={router} />
+      </Providers>,
+    );
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'One front door for your APIs' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'How a request travels' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Run it' })).toBeInTheDocument();
+    unmount();
+  });
+
+  it('keeps the free-form lab reachable', async () => {
+    const router = createAppRouter();
+    await router.navigate({ to: '/lab' });
+    const { unmount } = render(
+      <Providers>
+        <RouterProvider router={router} />
+      </Providers>,
+    );
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Free-form lab' })).toBeInTheDocument();
+    unmount();
+  });
+
+  it('forwards the old Try a request url to the trace page', async () => {
+    const router = createAppRouter();
+    await router.navigate({ to: '/try' });
+    const { unmount } = render(
+      <Providers>
+        <RouterProvider router={router} />
+      </Providers>,
+    );
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'See every hop of a request.' })).toBeInTheDocument();
     unmount();
   });
 });

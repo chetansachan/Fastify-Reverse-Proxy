@@ -1,14 +1,14 @@
 import type { ReactNode } from 'react';
 import { cn } from '../../lib/cn';
 
-export type Tone = 'neutral' | 'ok' | 'warn' | 'bad' | 'info';
+export type Tone = 'neutral' | 'ok' | 'warn' | 'bad' | 'brand';
 
 const TONES: Record<Tone, string> = {
-  neutral: 'border-[#f0e3de]/15 bg-[#151414] text-[#9a9390]',
-  ok: 'border-emerald-500/30 bg-emerald-950/40 text-emerald-400',
-  warn: 'border-amber-500/30 bg-amber-950/40 text-amber-400',
-  bad: 'border-red-500/30 bg-red-950/40 text-red-400',
-  info: 'border-[#ff5e1f]/40 bg-[#ff5e1f]/15 text-[#ff854d]',
+  neutral: 'border-line-strong bg-card-raised text-ink-soft',
+  ok: 'border-brand/35 bg-brand-soft text-brand-ink',
+  warn: 'border-warn-line bg-warn-soft text-warn',
+  bad: 'border-bad-line bg-bad-soft text-bad',
+  brand: 'border-brand/35 bg-brand-soft text-brand-ink',
 };
 
 export function Badge({
@@ -23,7 +23,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-1 text-xs font-medium leading-4',
+        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-sm font-medium',
         TONES[tone],
         className,
       )}

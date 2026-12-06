@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { announce } from '../../lib/announcer';
+import { cn } from '../../lib/cn';
 
 export function CopyButton({
   value,
@@ -30,10 +31,13 @@ export function CopyButton({
       onClick={() => {
         void copy();
       }}
-      className={`inline-flex items-center gap-1 rounded-xs px-1.5 py-1 text-xs text-ink-subtle hover:bg-panel ${className ?? ''}`}
+      className={cn(
+        'inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 text-sm text-ink-soft transition-colors hover:bg-page hover:text-ink',
+        className,
+      )}
       aria-label={`${label}: ${value}`}
     >
-      {copied ? <Check aria-hidden className="size-3.5" /> : <Copy aria-hidden className="size-3.5" />}
+      {copied ? <Check aria-hidden className="size-4" /> : <Copy aria-hidden className="size-4" />}
       {copied ? 'Copied' : label}
     </button>
   );

@@ -2,11 +2,10 @@ import { forwardRef, useId, type InputHTMLAttributes, type TextareaHTMLAttribute
 import { cn } from '../../lib/cn';
 
 const FIELD_BASE =
-  'w-full rounded-sm border border-[#f0e3de]/20 bg-[#151414] px-3.5 py-2.5 text-sm text-[#f0e3de] placeholder:text-[#9a9390]/70 ' +
-  'transition-all duration-100 hover:border-[#f0e3de]/40 focus:border-[#ff5e1f] ' +
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff5e1f] ' +
-  'disabled:cursor-not-allowed disabled:bg-[#0a0a0a] disabled:opacity-50 disabled:border-[#f0e3de]/10 ' +
-  'aria-invalid:border-red-500 aria-invalid:ring-1 aria-invalid:ring-red-500';
+  'w-full rounded-lg border border-line-strong bg-page px-3 py-2 text-base text-ink placeholder:text-ink-faint ' +
+  'transition-colors hover:border-ink-faint focus:border-brand ' +
+  'disabled:cursor-not-allowed disabled:bg-card disabled:text-ink-faint ' +
+  'aria-invalid:border-bad';
 
 export interface FieldProps {
   label: string;
@@ -18,7 +17,7 @@ export interface FieldProps {
 function FieldMessages({ hint, error, describedBy }: { hint?: string; error?: string; describedBy: string }) {
   if (!hint && !error) return null;
   return (
-    <p id={describedBy} className={cn('mt-1.5 text-xs', error ? 'text-red-400 font-medium' : 'text-[#9a9390]')}>
+    <p id={describedBy} className={cn('mt-1.5 text-sm', error ? 'font-medium text-bad' : 'text-ink-faint')}>
       {error ?? hint}
     </p>
   );
@@ -38,7 +37,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     <div className="w-full">
       <label
         htmlFor={inputId}
-        className={cn('mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#9a9390]', hideLabel && 'sr-only')}
+        className={cn('mb-1.5 block text-sm font-medium text-ink-soft', hideLabel && 'sr-only')}
       >
         {label}
       </label>
@@ -69,7 +68,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
     <div className="w-full">
       <label
         htmlFor={textareaId}
-        className={cn('mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#9a9390]', hideLabel && 'sr-only')}
+        className={cn('mb-1.5 block text-sm font-medium text-ink-soft', hideLabel && 'sr-only')}
       >
         {label}
       </label>
@@ -96,16 +95,31 @@ export interface SelectProps {
   id?: string;
   disabled?: boolean;
   className?: string;
+  hideLabel?: boolean;
 }
 
-export function Select({ label, value, onChange, options, hint, error, id, disabled, className }: SelectProps) {
+export function Select({
+  label,
+  value,
+  onChange,
+  options,
+  hint,
+  error,
+  id,
+  disabled,
+  className,
+  hideLabel,
+}: SelectProps) {
   const generated = useId();
   const selectId = id ?? generated;
   const describedBy = `${selectId}-description`;
 
   return (
     <div className="w-full">
-      <label htmlFor={selectId} className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#9a9390]">
+      <label
+        htmlFor={selectId}
+        className={cn('mb-1.5 block text-sm font-medium text-ink-soft', hideLabel && 'sr-only')}
+      >
         {label}
       </label>
       <select
@@ -115,10 +129,10 @@ export function Select({ label, value, onChange, options, hint, error, id, disab
         aria-invalid={error ? true : undefined}
         aria-describedby={hint || error ? describedBy : undefined}
         onChange={(event) => onChange(event.target.value)}
-        className={cn(FIELD_BASE, 'appearance-none pr-8 cursor-pointer', className)}
+        className={cn(FIELD_BASE, 'cursor-pointer pr-8', className)}
       >
         {options.map((option) => (
-          <option key={option.value} value={option.value} className="bg-[#151414] text-[#f0e3de]">
+          <option key={option.value} value={option.value}>
             {option.label}
           </option>
         ))}
