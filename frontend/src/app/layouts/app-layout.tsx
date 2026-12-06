@@ -35,14 +35,14 @@ export function AppLayout() {
   return (
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-30 border-b border-line/70 bg-page/85 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-6xl items-center gap-4 px-4 py-3.5 sm:px-6">
-          <Link to="/" className="flex items-center gap-2.5">
+        <div className="mx-auto flex w-full max-w-6xl items-center gap-3 px-3 py-3.5 sm:gap-4 sm:px-6">
+          <Link to="/" className="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
             <span className="size-2.5 rounded-full bg-brand shadow-[0_0_14px_2px_rgba(79,240,189,0.65)]" aria-hidden />
-            <span className="text-[17px] font-semibold tracking-tight text-ink">Proxy Trace</span>
+            <span className="text-base font-semibold tracking-tight text-ink sm:text-[17px]">Proxy Trace</span>
           </Link>
 
           <nav aria-label="Pages" className="ml-auto">
-            <ul className="flex items-center gap-1 sm:gap-2">
+            <ul className="flex items-center gap-0.5 sm:gap-2">
               {NAV.map((item) => {
                 const active = isActive(item.to);
                 return (
@@ -51,13 +51,13 @@ export function AppLayout() {
                       to={item.to}
                       aria-current={active ? 'page' : undefined}
                       className={cn(
-                        'relative block whitespace-nowrap rounded-md px-2.5 py-1.5 text-[15px] transition-colors',
+                        'relative block whitespace-nowrap rounded-md px-2 py-1.5 text-sm transition-colors sm:px-2.5 sm:text-[15px]',
                         active ? 'text-ink' : 'text-ink-soft hover:text-ink',
                       )}
                     >
                       {item.label}
                       {active ? (
-                        <span className="absolute inset-x-2.5 -bottom-[15px] h-px bg-brand" aria-hidden />
+                        <span className="absolute inset-x-2 -bottom-[15px] h-px bg-brand sm:inset-x-2.5" aria-hidden />
                       ) : null}
                     </Link>
                   </li>
