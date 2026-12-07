@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link, Outlet, useRouterState } from '@tanstack/react-router';
-import { useHealthQuery } from '../../admin/hooks';
+import { useAdminEventStream, useHealthQuery } from '../../admin/hooks';
 import { cn } from '../../lib/cn';
 import { AdminTokenDialog } from '../../components/nav/connection-dialog';
 
@@ -23,6 +23,10 @@ const OTHER_TITLES: Record<string, string> = {
 
 export function AppLayout() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+
+  // One admin SSE subscription for the whole console: the traffic page reads
+  // the store this fills, and the header's link state stays accurate everywhere.
+  useAdminEventStream();
 
   const isActive = (to: string) => (to === '/' ? pathname === '/' : pathname === to || pathname.startsWith(`${to}/`));
 
