@@ -5,6 +5,7 @@ coverage/
 *.log
 .DS_Store
 demo/*/node_modules/
+/.commandcode/
 
 # Commit history generator script
 git-history.js
